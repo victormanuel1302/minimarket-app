@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Precios Minimarket Susaña</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+  :root{
+    --ink:#202124;
+    --muted:#5f6368;
+    --bg:#ffffff;
+    --surface:#f8f9fa;
+    --surface-2:#eef1f4;
+    --accent:#4285f4;
+    --accent-dark:#1a56d6;
+    --accent-soft:#e8f0fe;
+    --red:#ea4335;
+    --line:#e3e6ea;
+    --white:#ffffff;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--surface);
+    color:var(--ink);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    min-height:100vh;
+    padding-bottom:90px;
+  }
+
+  header{
+    background:linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+    color:var(--white);
+    padding:28px 16px;
+    border-bottom:none;
+    text-align:center;
+    box-shadow:0 2px 8px rgba(60,64,67,0.15);
+  }
+  header h1{
+    margin:0;
+    font-size:22px;
+    font-weight:700;
+    letter-spacing:0.03em;
+    text-transform:uppercase;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+  }
+
+  .search-bar{
+    max-width:520px;
+    margin:0 auto;
+    padding:16px 16px 0;
+    position:sticky;
+    top:0;
+    background:var(--surface);
+    z-index:15;
+  }
+
+  .search-container{
+    display:flex;
+    gap:8px;
+    align-items:stretch;
+  }
+
+  .search-input-wrapper{
+    flex:1;
+    position:relative;
+  }
+
+  .search-input-wrapper input{
+    width:100%;
+    padding:14px 14px;
+    border:2px solid var(--line);
+    border-radius:12px;
+    font-size:15px;
+    background:var(--white);
+    color:var(--ink);
+    font-family:inherit;
+    transition:all .2s ease;
+  }
+
+  .search-input-wrapper input:focus{
+    outline:none;
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px var(--accent-soft);
+  }
+
+  .scan-btn{
+    padding:12px 14px;
+    background:var(--accent);
+    color:var(--white);
+    border:none;
+    border-radius:12px;
+    font-size:14px;
+    cursor:pointer;
+    font-weight:700;
+    transition:all .2s ease;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    white-space:nowrap;
+  }
+
+  .scan-btn:active{
+    background:var(--accent-dark);
+    transform:scale(0.95);
+  }
+
+  #scanBox{
+    display:none;
+    max-width:520px;
+    margin:12px auto;
+    padding:0 16px;
+    box-sizing:border-box;
+  }
+  .scan-inner{
+    position:relative;
+    border-radius:16px;
+    overflow:hidden;
+    border:3px solid var(--accent);
+    box-shadow:0 4px 20px rgba(66,133,244,0.3);
+  }
+  #scanVideo{width:100%;display:block;background:#000;aspect-ratio:4/3;}
+  #scanLine{
+    position:absolute;left:5%;right:5%;top:50%;
+    height:3px;background:var(--red);
+    box-shadow:0 0 12px var(--red);
+    animation:scanmove 1.6s linear infinite;
+  }
+  @keyframes scanmove{
+    0%{top:15%;} 50%{top:85%;} 100%{top:15%;}
+  }
+  #scanClose{
+    position:absolute;top:8px;right:8px;
+    background:rgba(0,0,0,0.6);color:white;
+    border:none;border-radius:50%;
+    width:36px;height:36px;font-size:18px;
+    cursor:pointer;
+    backdrop-filter:blur(4px);
+    transition:all .2s ease;
+  }
+  #scanClose:active{
+    background:rgba(0,0,0,0.8);
+    transform:scale(0.9);
+  }
+
+  main{
+    max-width:520px;
+    margin:0 auto;
+    padding:16px;
+  }
+
+  .tabs{
+    position:fixed;
+    bottom:0;left:0;right:0;
+    display:flex;
+    background:var(--white);
+    border-top:2px solid var(--line);
+    z-index:20;
+    box-shadow:0 -2px 8px rgba(0,0,0,0.08);
+  }
+  .tab-btn{
+    flex:1;
+    padding:12px 4px 10px;
+    text-align:center;
+    background:none;
+    border:none;
+    font-size:12px;
+    font-weight:600;
+    color:var(--muted);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:4px;
+    cursor:pointer;
+    transition:color .2s ease;
+  }
+  .tab-btn .ic{font-size:22px;}
+  .tab-btn.active{color:var(--accent);}
+  .tab-btn:active{opacity:0.7;}
+
+  .view{display:none;animation:fade .15s ease;}
+  .view.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+  .card{
+    background:var(--white);
+    border:none;
+    border-radius:16px;
+    padding:16px;
+    margin-bottom:14px;
+    box-shadow:0 1px 3px rgba(60,64,67,0.12), 0 1px 2px rgba(60,64,67,0.08);
+  }
+
+  input[type=text], input[type=number]{
+    width:100%;
+    padding:14px 14px;
+    border:2px solid var(--line);
+    border-radius:12px;
+    font-size:16px;
+    background:var(--white);
+    color:var(--ink);
+    font-family:inherit;
+    transition:all .2s ease;
+  }
+  input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+  label{
+    display:block;
+    font-size:12px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    color:#7a7057;
+    margin:0 0 6px;
+  }
+  .field{margin-bottom:14px;}
+
+  .btn{
+    display:block;
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    font-size:16px;
+    font-weight:700;
+    cursor:pointer;
+    text-align:center;
+    transition:all .2s ease;
+  }
+  .btn-primary{background:linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);color:var(--white);box-shadow:0 2px 8px rgba(66,133,244,0.25);}
+  .btn-primary:active{transform:scale(0.98);}
+  .btn-mustard{background:var(--accent-soft);color:var(--accent-dark);border:2px solid var(--accent);font-weight:700;}
+  .btn-mustard:active{background:#d4e6f9;}
+  .btn-ghost{background:none;border:2px solid var(--line);color:var(--ink);}
+  .btn-ghost:active{background:var(--surface-2);}
+  .btn-row{display:flex;gap:8px;}
+  .btn-row .btn{flex:1;}
+
+  /* price tag result */
+  .tag-wrap{
+    display:flex;
+    justify-content:center;
+    padding:16px 0 4px;
+  }
+  .tag{
+    position:relative;
+    background:linear-gradient(135deg, var(--accent-soft) 0%, #f0f4ff 100%);
+    color:var(--ink);
+    padding:24px 32px 28px;
+    border-radius:20px;
+    min-width:240px;
+    text-align:center;
+    box-shadow:0 4px 16px rgba(66,133,244,0.15);
+    border:2px solid var(--accent-soft);
+  }
+  .tag::before{
+    content:"";
+    position:absolute;
+    top:-12px;left:50%;
+    transform:translateX(-50%);
+    width:18px;height:18px;
+    background:var(--bg);
+    border:3px solid var(--accent);
+    border-radius:50%;
+  }
+  .tag .name{
+    font-size:16px;
+    font-weight:700;
+    margin-bottom:8px;
+    word-break:break-word;
+  }
+  .tag .price{
+    font-size:38px;
+    font-weight:800;
+    font-family:Georgia,serif;
+    color:var(--accent-dark);
+  }
+  .tag .code{
+    font-size:12px;
+    color:var(--muted);
+    margin-top:8px;
+  }
+
+  .empty{
+    text-align:center;
+    color:var(--muted);
+    padding:40px 10px;
+    font-size:15px;
+  }
+
+  .notfound-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    background:var(--surface);
+    border-radius:12px;
+    padding:14px 16px;
+    margin-top:12px;
+    border:2px solid var(--line);
+  }
+  .notfound-row .nf-text{min-width:0;}
+  .notfound-row .nf-title{font-size:14px;font-weight:700;color:var(--ink);}
+  .notfound-row .nf-code{font-size:12px;color:var(--muted);word-break:break-all;margin-top:2px;}
+  .btn-add-inline{
+    flex-shrink:0;
+    background:linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+    color:var(--white);
+    border:none;
+    border-radius:10px;
+    padding:11px 16px;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+    white-space:nowrap;
+    box-shadow:0 2px 6px rgba(66,133,244,0.25);
+    transition:all .2s ease;
+  }
+  .btn-add-inline:active{transform:scale(0.95);}
+
+  .list-title{
+    font-size:12px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    color:#7a7057;
+    margin:6px 0 10px;
+  }
+
+  .prod-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 6px;
+    border-bottom:1px solid var(--line);
+    gap:10px;
+    position:relative;
+    transition:background .15s ease;
+  }
+  .prod-row:hover{background:var(--surface);}
+  .prod-row:last-child{border-bottom:none;}
+  .prod-info{flex:1;min-width:0;}
+  .prod-name{font-weight:700;font-size:15px;}
+  .prod-code{font-size:12px;color:var(--muted);margin-top:2px;}
+  .prod-price{
+    font-weight:800;
+    font-size:17px;
+    color:var(--accent-dark);
+    white-space:nowrap;
+  }
+  .prod-actions{position:relative;}
+  .menu-btn{
+    background:none;border:none;font-size:22px;
+    cursor:pointer;padding:6px 10px;
+    color:var(--muted);
+    line-height:1;
+    font-weight:800;
+    transition:color .2s ease;
+  }
+  .menu-btn:active{color:var(--accent);}
+  .row-menu{
+    display:none;
+    position:absolute;
+    right:0;top:calc(100% + 2px);
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:12px;
+    box-shadow:0 4px 16px rgba(0,0,0,0.15);
+    overflow:hidden;
+    z-index:10;
+    min-width:140px;
+  }
+  .prod-row.menu-open .row-menu{display:block;}
+  .row-menu button{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    width:100%;
+    padding:12px 16px;
+    background:none;
+    border:none;
+    font-size:14px;
+    text-align:left;
+    cursor:pointer;
+    color:var(--ink);
+    transition:background .15s ease;
+  }
+  .row-menu button:active{background:var(--surface-2);}
+  .row-menu button.danger{color:var(--red);}
+  .row-menu hr{border:none;border-top:1px solid var(--line);margin:0;}
+
+  #scanHintBuscar{font-size:12px;color:var(--muted);margin-top:8px;text-align:center;}
+  .toast{
+    position:fixed;left:50%;bottom:110px;
+    transform:translateX(-50%);
+    background:var(--ink);color:var(--white);
+    padding:12px 20px;border-radius:24px;
+    font-size:14px;
+    z-index:50;
+    opacity:0;pointer-events:none;
+    transition:opacity .2s;
+    box-shadow:0 4px 12px rgba(0,0,0,0.15);
+  }
+  .toast.show{opacity:1;}
+
+  .hint{font-size:13px;color:var(--muted);margin-top:8px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🏷️ Precios del Minimarket Susaña</h1>
+</header>
+
+<div id="scanBox">
+  <div class="scan-inner">
+    <video id="scanVideo" playsinline muted></video>
+    <div id="scanLine"></div>
+    <button id="scanClose" type="button">✕</button>
+  </div>
+</div>
+
+<main>
+
+  <!-- BUSCAR -->
+  <section id="view-buscar" class="view active">
+    
+    <div class="search-bar">
+      <div class="search-container">
+        <div class="search-input-wrapper">
+          <input type="text" id="searchInput" placeholder="Buscar producto...">
+        </div>
+        <button class="scan-btn" id="btnScanBuscar" type="button" title="Escanear código"><span>📷</span><span>Escanear código</span></button>
+      </div>
+      <p id="scanHintBuscar"></p>
+    </div>
+
+    <div class="card">
+      <div id="resultZone"></div>
+    </div>
+
+    <div class="card">
+      <div class="list-title" id="listTitle">Todos los productos</div>
+      <div id="listZone"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="btnExport" type="button">⬇️ Exportar</button>
+      <button class="btn btn-ghost" id="btnImport" type="button">⬆️ Importar</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json,.json" style="display:none;">
+    <p class="hint" id="importMsg"></p>
+  </section>
+
+  <!-- AGREGAR -->
+  <section id="view-agregar" class="view">
+    <div class="search-bar" style="padding-bottom:0;margin-bottom:16px;">
+      <button class="btn btn-primary" id="btnScanAdd" type="button" style="width:100%;margin-bottom:8px;">📷 Escanear código de barras</button>
+      <p class="hint" style="margin:0;">Si el producto no tiene código, solo escribe uno tú (puede ser cualquier número o texto corto)</p>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label>Código</label>
+        <input type="text" id="addCode" placeholder="Se llena solo al escanear, o escríbelo">
+      </div>
+      <div class="field">
+        <label>Nombre del producto</label>
+        <input type="text" id="addName" placeholder="Ej: Coca Cola 600ml">
+      </div>
+      <div class="field">
+        <label>Precio</label>
+        <input type="number" id="addPrice" placeholder="Ej: 65" inputmode="decimal">
+      </div>
+      <button class="btn btn-primary" id="btnSave" type="button">✓ Guardar producto</button>
+      <div id="addMsg" class="hint" style="margin-top:12px;"></div>
+    </div>
+  </section>
+
+</main>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-view="buscar"><span class="ic">🔍</span>Buscar</button>
+  <button class="tab-btn" data-view="agregar"><span class="ic">➕</span>Agregar</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORE_KEY = 'minimarket_productos_v1';
+
+function loadProducts(){
+  try{
+    return JSON.parse(localStorage.getItem(STORE_KEY)) || [];
+  }catch(e){ return []; }
+}
+function saveProducts(list){
+  localStorage.setItem(STORE_KEY, JSON.stringify(list));
+}
+let products = loadProducts();
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+// ---------- TABS ----------
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('view-'+btn.dataset.view).classList.add('active');
+    stopScan();
+    if(btn.dataset.view === 'buscar'){
+      searchInput.value = '';
+      resultZone.innerHTML = '';
+      renderList();
+    }
+  });
+});
+
+// ---------- BUSCAR + LISTA (combinadas) ----------
+const searchInput = document.getElementById('searchInput');
+const resultZone = document.getElementById('resultZone');
+const listZone = document.getElementById('listZone');
+const listTitle = document.getElementById('listTitle');
+
+function normalize(s){
+  return (s||'').toString().toLowerCase().trim();
+}
+function formatPrice(p){
+  const n = Number(p);
+  if(Number.isNaN(n)) return p;
+  return n.toLocaleString('es-DO', {minimumFractionDigits: (n%1===0)?0:2, maximumFractionDigits:2});
+}
+function escapeHtml(str){
+  return (str||'').toString().replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function doSearch(q){
+  q = normalize(q);
+  resultZone.innerHTML = '';
+  if(!q){ return null; }
+  let found = products.find(p => normalize(p.code) === q);
+  if(!found){
+    found = products.find(p => normalize(p.name).includes(q));
+  }
+  if(found){
+    resultZone.innerHTML = `
+      <div class="tag-wrap">
+        <div class="tag">
+          <div class="name">${escapeHtml(found.name)}</div>
+          <div class="price">$${formatPrice(found.price)}</div>
+          <div class="code">Código: ${escapeHtml(found.code || '—')}</div>
+        </div>
+      </div>`;
+  }
+  return found || null;
+}
+
+function showNotFound(code){
+  resultZone.innerHTML = `
+    <div class="notfound-row">
+      <div class="nf-text">
+        <div class="nf-title">Producto no encontrado</div>
+        <div class="nf-code">Código: ${escapeHtml(code)}</div>
+      </div>
+      <button class="btn-add-inline" id="btnAddFromScan" type="button">➕ Agregar</button>
+    </div>`;
+  document.getElementById('btnAddFromScan').addEventListener('click', ()=>{
+    document.querySelector('.tab-btn[data-view="agregar"]').click();
+    addCode.value = code;
+    addName.value = '';
+    addPrice.value = '';
+    addName.focus();
+  });
+}
+
+function renderList(){
+  const q = normalize(searchInput.value);
+  let list = products.slice().sort((a,b)=> a.name.localeCompare(b.name, 'es'));
+  if(q){
+    list = list.filter(p => normalize(p.name).includes(q) || normalize(p.code).includes(q));
+  }
+  listTitle.textContent = q ? `Sugerencias (${list.length})` : `Todos los productos (${list.length})`;
+
+  if(list.length === 0){
+    listZone.innerHTML = `<div class="empty">${products.length===0 ? 'Todavía no has agregado productos.' : 'Nada coincide con esa búsqueda.'}</div>`;
+    return;
+  }
+  listZone.innerHTML = list.map((p, i) => `
+    <div class="prod-row" data-row="${i}">
+      <div class="prod-info">
+        <div class="prod-name">${escapeHtml(p.name)}</div>
+        <div class="prod-code">${escapeHtml(p.code && !p.code.startsWith('sin-codigo') ? p.code : 'sin código')}</div>
+      </div>
+      <div class="prod-price">$${formatPrice(p.price)}</div>
+      <div class="prod-actions">
+        <button class="menu-btn" data-toggle="${escapeHtml(p.code)}">⋮</button>
+        <div class="row-menu">
+          <button data-edit="${escapeHtml(p.code)}">✏️ Editar</button>
+          <hr>
+          <button class="danger" data-del="${escapeHtml(p.code)}">🗑️ Borrar</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  listZone.querySelectorAll('[data-toggle]').forEach(b=>{
+    b.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const row = b.closest('.prod-row');
+      const wasOpen = row.classList.contains('menu-open');
+      listZone.querySelectorAll('.prod-row.menu-open').forEach(r=>r.classList.remove('menu-open'));
+      if(!wasOpen) row.classList.add('menu-open');
+    });
+  });
+  listZone.querySelectorAll('[data-del]').forEach(b=>{
+    b.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      if(confirm('¿Borrar este producto?')){
+        products = products.filter(p => p.code !== b.dataset.del);
+        saveProducts(products);
+        renderList();
+        showToast('Producto borrado');
+      }
+    });
+  });
+  listZone.querySelectorAll('[data-edit]').forEach(b=>{
+    b.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const p = products.find(p => p.code === b.dataset.edit);
+      if(!p) return;
+      document.querySelector('.tab-btn[data-view="agregar"]').click();
+      addCode.value = p.code.startsWith('sin-codigo') ? '' : p.code;
+      addName.value = p.name;
+      addPrice.value = p.price;
+      window.scrollTo(0,0);
+    });
+  });
+}
+
+document.addEventListener('click', ()=>{
+  listZone.querySelectorAll('.prod-row.menu-open').forEach(r=>r.classList.remove('menu-open'));
+});
+
+searchInput.addEventListener('input', e => {
+  doSearch(e.target.value);
+  renderList();
+});
+
+// ---------- AGREGAR ----------
+const addCode = document.getElementById('addCode');
+const addName = document.getElementById('addName');
+const addPrice = document.getElementById('addPrice');
+const addMsg = document.getElementById('addMsg');
+
+document.getElementById('btnSave').addEventListener('click', ()=>{
+  const code = addCode.value.trim();
+  const name = addName.value.trim();
+  const price = addPrice.value.trim();
+
+  if(!name || !price){
+    addMsg.textContent = 'Falta el nombre o el precio.';
+    addMsg.style.color = 'var(--red)';
+    return;
+  }
+
+  const priceNum = parseFloat(price);
+  if(isNaN(priceNum) || priceNum < 0){
+    addMsg.textContent = 'El precio debe ser un número positivo.';
+    addMsg.style.color = 'var(--red)';
+    return;
+  }
+
+  const existingIdx = code ? products.findIndex(p => normalize(p.code) === normalize(code)) : -1;
+  const entry = { code: code || ('sin-codigo-' + Date.now()), name, price: priceNum, updated: new Date().toISOString() };
+
+  if(existingIdx >= 0){
+    products[existingIdx] = entry;
+    addMsg.textContent = 'Producto actualizado ✔';
+  } else {
+    products.push(entry);
+    addMsg.textContent = 'Producto guardado ✔';
+  }
+  addMsg.style.color = 'var(--accent-dark)';
+  saveProducts(products);
+  showToast('Guardado');
+  renderList();
+  if(normalize(searchInput.value)) doSearch(searchInput.value);
+
+  addCode.value=''; addName.value=''; addPrice.value='';
+  setTimeout(()=>{addMsg.textContent='';}, 2500);
+});
+
+addCode.addEventListener('blur', ()=>{
+  const code = addCode.value.trim();
+  if(!code) return;
+  const existing = products.find(p => normalize(p.code) === normalize(code));
+  if(existing && !addName.value){
+    addName.value = existing.name;
+    addPrice.value = existing.price;
+    addMsg.textContent = 'Este código ya existe, puedes actualizar el precio.';
+    addMsg.style.color = '#f9ab00';
+  }
+});
+
+// ---------- EXPORT / IMPORT ----------
+document.getElementById('btnExport').addEventListener('click', ()=>{
+  const blob = new Blob([JSON.stringify(products, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'precios_minimarket_backup.json';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+const importMsg = document.getElementById('importMsg');
+document.getElementById('btnImport').addEventListener('click', ()=>{
+  document.getElementById('importFile').click();
+});
+document.getElementById('importFile').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev)=>{
+    try{
+      const incoming = JSON.parse(ev.target.result);
+      if(!Array.isArray(incoming)) throw new Error('formato inválido');
+
+      if(confirm('¿Reemplazar todos los productos con este backup?')){
+        let added = 0, updated = 0;
+        incoming.forEach(item=>{
+          if(!item.name || item.price === undefined) return;
+          const code = item.code || ('sin-codigo-' + Date.now() + Math.random());
+          const idx = products.findIndex(p => normalize(p.code) === normalize(code));
+          if(idx >= 0){
+            products[idx] = { code, name: item.name, price: item.price, updated: new Date().toISOString() };
+            updated++;
+          } else {
+            products.push({ code, name: item.name, price: item.price, updated: new Date().toISOString() });
+            added++;
+          }
+        });
+        saveProducts(products);
+        renderList();
+        importMsg.textContent = `✔ Listo: ${added} producto(s) nuevo(s), ${updated} actualizado(s).`;
+        importMsg.style.color = 'var(--accent-dark)';
+        showToast('Copia importada ✔');
+      }
+    }catch(err){
+      importMsg.textContent = 'No pude leer ese archivo. ¿Seguro que es un backup exportado desde esta misma app?';
+      importMsg.style.color = 'var(--red)';
+    }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+});
+
+// ---------- ESCANEO DE CÓDIGO DE BARRAS ----------
+let stream = null;
+let detectorLoop = null;
+let scanTarget = null; // 'buscar' | 'agregar'
+
+const supportsDetector = 'BarcodeDetector' in window;
+document.getElementById('scanHintBuscar').textContent = supportsDetector
+  ? ''
+  : 'Tu navegador no soporta escaneo automático de códigos; escribe el nombre o código a mano arriba.';
+
+async function startScan(target){
+  scanTarget = target;
+  if(!supportsDetector){
+    showToast('Escaneo no disponible en este navegador, escribe el código a mano');
+    return;
+  }
+  const box = document.getElementById('scanBox');
+  const video = document.getElementById('scanVideo');
+  box.style.display = 'block';
+  box.scrollIntoView({behavior:'smooth', block:'center'});
+
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    video.srcObject = stream;
+    await video.play();
+  }catch(e){
+    showToast('No se pudo acceder a la cámara');
+    box.style.display = 'none';
+    return;
+  }
+
+  const detector = new BarcodeDetector({ formats: ['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code'] });
+
+  const scanFrame = async ()=>{
+    if(!stream) return;
+    try{
+      const codes = await detector.detect(video);
+      if(codes && codes.length > 0){
+        const value = codes[0].rawValue;
+        onScanResult(value);
+        return;
+      }
+    }catch(e){ /* keep trying */ }
+    detectorLoop = requestAnimationFrame(scanFrame);
+  };
+  detectorLoop = requestAnimationFrame(scanFrame);
+}
+
+function onScanResult(code){
+  stopScan();
+  if(scanTarget === 'buscar'){
+    searchInput.value = code;
+    const found = doSearch(code);
+    if(!found) showNotFound(code);
+    renderList();
+  } else if(scanTarget === 'agregar'){
+    addCode.value = code;
+    const existing = products.find(p => normalize(p.code) === normalize(code));
+    if(existing){
+      addName.value = existing.name;
+      addPrice.value = existing.price;
+      addMsg.textContent = 'Este código ya existe, puedes actualizar el precio.';
+      addMsg.style.color = '#f9ab00';
+    } else {
+      addName.focus();
+    }
+  }
+  showToast('Código detectado: ' + code);
+}
+
+function stopScan(){
+  if(detectorLoop) cancelAnimationFrame(detectorLoop);
+  detectorLoop = null;
+  if(stream){
+    stream.getTracks().forEach(t => t.stop());
+    stream = null;
+  }
+  document.getElementById('scanBox').style.display = 'none';
+}
+
+document.getElementById('btnScanBuscar').addEventListener('click', ()=> startScan('buscar'));
+document.getElementById('btnScanAdd').addEventListener('click', ()=> startScan('agregar'));
+document.getElementById('scanClose').addEventListener('click', stopScan);
+
+// carga inicial
+renderList();
+
+// ---------- MODO SIN INTERNET ----------
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
